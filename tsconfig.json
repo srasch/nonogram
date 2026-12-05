@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM"],
+    "strict": true,
+    "outDir": "js",
+    "rootDir": "src",
+    "sourceMap": false,
+    "preserveConstEnums": false
+  },
+  "include": ["src/**/*.ts"]
+}

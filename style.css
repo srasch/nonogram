@@ -1,0 +1,271 @@
+:root {
+  --bg: #f6f4ef;
+  --panel: #ffffff;
+  --ink: #22252b;
+  --muted: #6b7180;
+  --line: #c9ccd3;
+  --line-strong: #4a4f5a;
+  --fill: #2b3a55;
+  --cross: #c0453a;
+  --accent: #3d7be0;
+  --done: #b4b8c2;
+  --win: #2f9e5b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17191d;
+    --panel: #22252b;
+    --ink: #e8e9ec;
+    --muted: #9aa0ad;
+    --line: #3a3e47;
+    --line-strong: #9aa0ad;
+    --fill: #d9dee8;
+    --cross: #ef7a6e;
+    --accent: #6aa0ff;
+    --done: #555a65;
+    --win: #5bd18b;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+#app { max-width: 960px; margin: 0 auto; padding: 16px;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+
+.app-title { margin: 8px 0 4px; font-size: 2rem; }
+.subtitle { margin: 0 0 20px; color: var(--muted); }
+
+.btn {
+  font: inherit; font-size: 0.95rem;
+  padding: 8px 14px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--line-strong); }
+.btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Rätselauswahl */
+.puzzle-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
+.puzzle-card {
+  font: inherit; color: inherit; cursor: pointer;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.puzzle-card:hover { border-color: var(--accent); }
+.puzzle-card.solved { border-color: var(--win); }
+.puzzle-name { font-weight: 600; }
+.puzzle-size { color: var(--muted); font-size: 0.85rem; }
+.preview {
+  display: grid; grid-template-columns: repeat(var(--cols), 1fr);
+  width: 90px; aspect-ratio: 1; gap: 1px; background: var(--line); border: 1px solid var(--line);
+}
+.preview .p { background: var(--panel); }
+.preview .p.on { background: var(--fill); }
+
+/* Spiel */
+.game-header { display: flex; align-items: center; gap: 14px; }
+.game-title { margin: 0; font-size: 1.2rem; color: var(--muted); font-weight: 500; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+
+.board-wrap { overflow-x: auto; padding-bottom: 4px; }
+.board {
+  display: grid;
+  grid-template-columns: auto repeat(var(--cols), var(--cell));
+  grid-template-rows: auto repeat(var(--rows), var(--cell));
+  width: max-content;
+  user-select: none; -webkit-user-select: none;
+  touch-action: none;
+}
+.corner { border-right: 2px solid var(--line-strong); border-bottom: 2px solid var(--line-strong); }
+
+.clue { color: var(--ink); font-weight: 600; font-size: calc(var(--cell) * 0.42); font-variant-numeric: tabular-nums; }
+.clue.done { color: var(--done); }
+.col-clue {
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  padding: 4px 0 6px; border-bottom: 2px solid var(--line-strong); line-height: 1.25;
+}
+.row-clue {
+  display: flex; justify-content: flex-end; align-items: center; gap: 0.5em;
+  padding: 0 8px 0 4px; border-right: 2px solid var(--line-strong);
+}
+.col-clue:nth-child(odd), .row-clue { background: transparent; }
+
+.cell {
+  background: var(--panel);
+  border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  position: relative; cursor: pointer;
+}
+.cell.sep-right, .col-clue.sep-right { border-right: 2px solid var(--line-strong); }
+.cell.sep-bottom, .row-clue.sep-bottom { border-bottom: 2px solid var(--line-strong); }
+.cell.filled { background: var(--fill); }
+.cell.cross::before, .cell.cross::after {
+  content: ""; position: absolute; left: 20%; right: 20%; top: 50%;
+  height: 2px; background: var(--cross); border-radius: 1px;
+}
+.cell.cross::before { transform: rotate(45deg); }
+.cell.cross::after { transform: rotate(-45deg); }
+@media (hover: hover) { .board:not(.solved) .cell:hover { outline: 2px solid var(--accent); outline-offset: -2px; z-index: 1; } }
+
+.board.solved .cell { border-color: transparent; cursor: default; }
+.board.solved .cell.cross::before, .board.solved .cell.cross::after { display: none; }
+
+.status { min-height: 1.6em; margin-top: 14px; font-size: 1.25rem; font-weight: 600; color: var(--win); }
+.hint { color: var(--muted); font-size: 0.85rem; }
+
+/* Leben und Fehler */
+.lives { margin-left: auto; display: flex; gap: 4px; font-size: 1.6rem; line-height: 1; }
+.heart { color: var(--cross); }
+.heart.lost { color: var(--done); }
+.heart.pop { animation: pop 0.5s ease; }
+@keyframes pop { 0% { transform: scale(1.6); } 100% { transform: scale(1); } }
+
+.cell.error { background: color-mix(in srgb, var(--cross) 30%, var(--panel)); }
+.cell.error.filled { background: var(--fill); box-shadow: inset 0 0 0 3px var(--cross); }
+.cell.shake { animation: shake 0.35s ease; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+.board.over .cell { cursor: default; opacity: 0.6; }
+.status.lost { color: var(--cross); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+/* Abschnitte und Zoom */
+.section-title { margin: 28px 0 6px; font-size: 1.25rem; }
+.zoom-group { display: flex; gap: 4px; margin-left: auto; }
+.btn.zoom { width: 40px; padding: 8px 0; font-weight: 700; }
+.preview { aspect-ratio: auto; height: auto; }
+
+/* Großbild-Übersicht */
+.mosaic {
+  display: grid; grid-template-columns: repeat(var(--bx), 1fr);
+  width: min(100%, 640px); gap: 3px; margin-top: 8px;
+  background: var(--line-strong); border: 3px solid var(--line-strong); border-radius: 6px;
+}
+.mosaic-tile {
+  font: inherit; color: var(--muted); cursor: pointer; padding: 0; border: 0;
+  background: var(--panel); aspect-ratio: 1; display: grid; place-items: center;
+}
+.mosaic-tile:hover { background: color-mix(in srgb, var(--accent) 15%, var(--panel)); }
+.mosaic-tile .tile-label { font-size: 1.6rem; font-weight: 700; }
+.mosaic-tile .preview { width: 100%; height: 100%; border: 0; gap: 0; background: var(--panel); }
+.mosaic-tile.solved .preview .p.on { background: var(--fill); }
+.clue span.done { color: var(--done); }
+
+/* Startseite: Schwierigkeitsstufen */
+.level-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.level-card {
+  font: inherit; color: inherit; cursor: pointer; text-align: left;
+  background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 18px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.level-card:hover { border-color: var(--accent); }
+.level-name { font-size: 1.5rem; font-weight: 700; }
+.level-0 .level-name { color: var(--win); }
+.level-1 .level-name { color: var(--accent); }
+.level-2 .level-name { color: var(--cross); }
+.level-hint, .level-count { color: var(--muted); font-size: 0.9rem; }
+.level-bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin-top: 6px; }
+.level-fill { height: 100%; background: var(--win); }
+.notice { font-weight: 600; color: var(--win); }
+.collection-btn { margin-top: 28px; font-size: 1.05rem; padding: 12px 18px; }
+.status .btn { margin-left: 4px; }
+
+/* Sammlung: Bilder ohne Gitterlinien */
+.collection { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 16px; }
+.collection-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; background: var(--panel); border-radius: 12px; }
+.preview.plain { gap: 0; border: 0; background: transparent; width: 96px; }
+.preview.plain .p { background: transparent; }
+.preview.plain .p.on { background: var(--fill); }
+.mosaic-tile.solved { cursor: default; }
+.mosaic-tile.solved:hover { background: var(--panel); }
+
+/* Gelöstes Bild wird bunt */
+.board.colored .cell {
+  background: var(--c) !important;
+  box-shadow: none !important;
+  border-color: transparent;
+  transition: background 0.45s ease var(--d), border-color 0.45s ease var(--d);
+}
+.board.colored .cell.cross::before, .board.colored .cell.cross::after { opacity: 0; transition: opacity 0.2s ease var(--d); }
+.board.colored.animate .cell { animation: cell-pop 0.45s ease var(--d) both; }
+@keyframes cell-pop { 0% { transform: scale(1); } 50% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.preview.plain .p.on { background: var(--fill); }
+.mosaic-tile .preview.plain { width: 100%; height: 100%; }
+
+/* Zeile/Spalte unter der Maus dezent hervorheben */
+.cell.hl:not(.filled) { background: color-mix(in srgb, var(--accent) 9%, var(--panel)); }
+.cell.hl.filled { background: color-mix(in srgb, var(--accent) 18%, var(--fill)); }
+.clue.hl { background: color-mix(in srgb, var(--accent) 14%, transparent); border-radius: 4px; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+
+/* Tipps */
+.cell.hinted { animation: hint-glow 1.2s ease; }
+@keyframes hint-glow {
+  0%, 100% { box-shadow: inset 0 0 0 0 transparent; }
+  30% { box-shadow: inset 0 0 0 4px #f6b400; }
+}
+.status .gift { font-size: 1rem; color: #b7791f; background: #fff4d6; padding: 4px 10px; border-radius: 999px; }
+.hint-balance { color: var(--muted); font-size: 0.9rem; margin: -8px 0 16px; }
+
+/* Editor */
+.editor-form { display: flex; flex-wrap: wrap; gap: 16px; margin: 8px 0 16px; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+.text-input { font: inherit; font-size: 1rem; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+.size-box { display: flex; align-items: center; gap: 6px; color: var(--ink); }
+.color-input { width: 40px; height: 36px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); cursor: pointer; }
+.editor-work { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.editor-grid {
+  display: grid; grid-template-columns: repeat(var(--cols), var(--cell)); grid-auto-rows: var(--cell);
+  width: max-content; border-top: 2px solid var(--line-strong); border-left: 2px solid var(--line-strong);
+  user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.editor-grid .cell.unclear { box-shadow: inset 0 0 0 2px #f39c12; }
+.editor-grid .cell.unclear.filled { box-shadow: inset 0 0 0 3px #f39c12; }
+.editor-side { display: flex; flex-direction: column; gap: 8px; max-width: 260px; }
+.editor-preview .preview.plain { width: 140px; }
+.editor-check p { margin: 4px 0; font-size: 0.9rem; }
+.editor-check .bad { color: #c77700; }
+.editor-check .good { color: var(--win); font-weight: 600; }
+.new-card { justify-content: center; min-height: 170px; border-style: dashed; }
+.new-card .plus { font-size: 2.4rem; color: var(--accent); line-height: 1; }
+.custom-card { cursor: default; }
+.card-actions { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; justify-content: center; }
+.card-actions .btn { padding: 5px 9px; font-size: 0.85rem; }
+
+/* Kindermodus */
+.kids-toggle { margin: -6px 0 16px; }
+.kids-badge { font-size: 1rem; font-weight: 600; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); padding: 4px 10px; border-radius: 999px; }
+
+/* Zeit und Statistik */
+.timer { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 600; }
+.timer + .lives { margin-left: 12px; }
+.status .time-chip { font-size: 1rem; color: var(--muted); font-weight: 600; }
+.stat-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; max-width: 640px; }
+@media (max-width: 420px) { .stat-tiles { grid-template-columns: repeat(2, 1fr); } }
+.stat-tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.stat-value { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat-label { color: var(--muted); font-size: 0.85rem; }
+.best-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.best-row { display: flex; justify-content: space-between; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-variant-numeric: tabular-nums; }
+.day-chart { display: flex; gap: 6px; align-items: flex-end; height: 140px; max-width: 560px; }
+.day-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.day-bar { width: 100%; background: var(--win); border-radius: 4px 4px 0 0; }
+.day-bar.zero { background: var(--line); }
+.day-n { font-size: 0.75rem; color: var(--muted); }
+.day-label { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+/* Tagesrätsel */
+.daily-card { display: block; width: 100%; box-sizing: border-box; margin: 14px 0 12px; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: var(--panel); border: 2px solid var(--accent); border-radius: 14px; padding: 14px 16px; }
+.daily-card:hover { filter: brightness(1.03); }
+.daily-card.done { border-color: var(--line); cursor: default; opacity: 0.85; }
+.daily-title { font-weight: 700; font-size: 1.15rem; }
+.daily-info { color: var(--muted); margin-top: 2px; }
+.daily-streak { margin-top: 6px; font-weight: 600; }
